@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArenaGold P2E — Play-to-Earn Game Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="app-shell">
+    <!-- Top Navbar -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="brand-logo">⚡</div>
+        <div>
+          <h1>ArenaGold <span class="badge-p2e">P2E</span></h1>
+          <p class="brand-sub">Solidity · OpenZeppelin · Web3.js</p>
+        </div>
+      </div>
+
+      <div class="wallet-bar">
+        <div class="stat-pill" title="Số dư ARENA trong ví">
+          <span class="pill-label">Ví:</span>
+          <strong id="nav-wallet-balance">0.00</strong>
+          <span class="token-sym">ARENA</span>
+        </div>
+        <div class="stat-pill highlight" title="Phần thưởng chờ nhận">
+          <span class="pill-label">Chờ nhận:</span>
+          <strong id="nav-pending-rewards">0.00</strong>
+          <span class="token-sym">ARENA</span>
+        </div>
+
+        <div class="wallet-actions">
+          <select id="local-account-select" class="account-select hidden" title="Chọn tài khoản Hardhat Local"></select>
+          <button id="btn-connect-local" class="btn btn-secondary">⚡ Local Demo</button>
+          <button id="btn-connect-metamask" class="btn btn-primary">🦊 Kết nối MetaMask</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Status Banner -->
+    <div id="connection-banner" class="banner banner-info">
+      <span id="connection-status-text">Chưa kết nối ví. Nhấn <strong>⚡ Local Demo</strong> (Hardhat Node) hoặc <strong>🦊 Kết nối MetaMask</strong> để bắt đầu kiếm ARENA token!</span>
+      <span id="network-badge" class="network-badge">Disconnected</span>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="play">🎮 Chơi Game</button>
+      <button class="tab-btn" data-tab="rewards">🎁 Phần thưởng & Nhiệm vụ</button>
+      <button class="tab-btn" data-tab="shop">🛒 Cửa hàng NFT</button>
+      <button class="tab-btn" data-tab="leaderboard">🏆 Bảng xếp hạng</button>
+      <button class="tab-btn" data-tab="admin">⚙️ Quản trị hệ thống</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- TAB 1: PLAY GAME -->
+      <section id="tab-play" class="tab-panel active">
+        <div class="play-layout">
+          <div class="card game-card">
+            <div class="card-header">
+              <div>
+                <h2>Cyber Coin Dash</h2>
+                <p class="muted">Di chuyển phi thuyền (Chuột / Phím mũi tên / WASD) để thu thập Tinh Thể Vàng (+10đ), Đá Quý Tím (+30đ) và né Thiên Thạch Đỏ!</p>
+              </div>
+              <div class="game-hud">
+                <div class="hud-item"><span>Điểm</span><strong id="hud-score">0</strong></div>
+                <div class="hud-item"><span>Thời gian</span><strong id="hud-time">30s</strong></div>
+                <div class="hud-item"><span>Mạng</span><strong id="hud-lives">❤️❤️❤️</strong></div>
+              </div>
+            </div>
+
+            <div class="canvas-wrapper">
+              <canvas id="game-canvas" width="760" height="440"></canvas>
+              <div id="game-overlay" class="game-overlay">
+                <div class="overlay-content">
+                  <h3 id="overlay-title">Sẵn sàng kiếm ARENA?</h3>
+                  <p id="overlay-desc">Mỗi điểm ghi được sẽ quy đổi thành ARENA token và nhân thêm hệ số NFT Boost của bạn.</p>
+                  <div id="overlay-result" class="overlay-result hidden">
+                    <div class="result-row"><span>Điểm số:</span><strong id="res-score">0</strong></div>
+                    <div class="result-row"><span>Hệ số NFT Boost:</span><strong id="res-boost">+0%</strong></div>
+                    <div class="result-row accent"><span>Ước tính nhận được:</span><strong id="res-reward">0 ARENA</strong></div>
+                  </div>
+                  <div class="overlay-buttons">
+                    <button id="btn-start-game" class="btn btn-primary btn-lg">🚀 Bắt đầu chơi</button>
+                    <button id="btn-submit-score" class="btn btn-success btn-lg hidden">⛓️ Gửi điểm & Nhận thưởng</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="side-panel">
+            <div class="card">
+              <h3>📊 Hồ sơ Người chơi</h3>
+              <div class="profile-grid">
+                <div class="metric-box">
+                  <span class="metric-label">Số trận đã chơi</span>
+                  <strong id="stat-games-played">0</strong>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">Điểm cao nhất</span>
+                  <strong id="stat-high-score">0</strong>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">NFT Boost</span>
+                  <strong id="stat-boost" class="text-cyan">+0%</strong>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">Chuỗi điểm danh</span>
+                  <strong id="stat-streak" class="text-gold">0 ngày</strong>
+                </div>
+              </div>
+
+              <div class="daily-cap-box">
+                <div class="cap-header">
+                  <span>Giới hạn kiếm hôm nay</span>
+                  <span id="stat-daily-cap">0 / 500 ARENA</span>
+                </div>
+                <div class="progress-bar">
+                  <div id="daily-cap-fill" class="progress-fill" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="quick-actions">
+                <button id="btn-quick-checkin" class="btn btn-gold full-width">📅 Điểm danh hàng ngày (+25 ARENA)</button>
+                <button id="btn-quick-claim" class="btn btn-success full-width">💰 Rút phần thưởng về ví</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>📜 Nhật ký giao dịch (Web3.js)</h3>
+              <div id="tx-log" class="tx-log">
+                <p class="muted small">Chưa có giao dịch nào trong phiên này.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: REWARDS & QUESTS -->
+      <section id="tab-rewards" class="tab-panel">
+        <div class="rewards-top-grid">
+          <div class="card highlight-card">
+            <span class="card-tag">PHẦN THƯỞNG CHỜ NHẬN</span>
+            <div class="big-number"><span id="rw-pending">0.00</span> <small>ARENA</small></div>
+            <p class="muted">Đã rút tổng cộng: <strong id="rw-claimed">0.00 ARENA</strong> · Tổng đã kiếm: <strong id="rw-total">0.00 ARENA</strong></p>
+            <button id="btn-claim-rewards" class="btn btn-success btn-lg">💰 Claim ARENA về Ví</button>
+          </div>
+
+          <div class="card">
+            <span class="card-tag gold">ĐIỂM DANH HÀNG NGÀY</span>
+            <div class="big-number"><span id="rw-streak">0</span> <small>ngày liên tiếp</small></div>
+            <p class="muted">Thưởng cơ bản: <strong id="rw-checkin-base">25 ARENA</strong> (+10% cho mỗi ngày duy trì chuỗi, tối đa +100%).</p>
+            <button id="btn-daily-checkin" class="btn btn-gold btn-lg">📅 Điểm danh ngay</button>
+          </div>
+        </div>
+
+        <div class="card mt-20">
+          <div class="card-header">
+            <div>
+              <h2>🎯 Hệ thống Nhiệm vụ (Quests)</h2>
+              <p class="muted">Hoàn thành các mốc thành tích để nhận thêm ARENA token trực tiếp từ Smart Contract.</p>
+            </div>
+          </div>
+          <div id="quests-grid" class="cards-grid">
+            <p class="muted">Kết nối ví để tải danh sách nhiệm vụ...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: NFT SHOP -->
+      <section id="tab-shop" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>🛒 Cửa hàng Vật phẩm NFT (Arena Relic — ERC-721)</h2>
+              <p class="muted">Dùng ARENA token kiếm được để đúc NFT tăng hệ số thưởng vĩnh viễn. Token chi tiêu sẽ được tái đầu tư về Quỹ phần thưởng (Token Sink).</p>
+            </div>
+            <div class="boost-badge">
+              Boost hiện tại: <strong id="shop-current-boost">+0%</strong> (Tối đa +100%)
+            </div>
+          </div>
+          <div id="shop-grid" class="cards-grid">
+            <p class="muted">Kết nối ví để xem cửa hàng NFT...</p>
+          </div>
+        </div>
+
+        <div class="card mt-20">
+          <div class="card-header">
+            <div>
+              <h2>🎒 Túi đồ NFT của bạn</h2>
+              <p class="muted">Danh sách các ERC-721 Arena Relic đang sở hữu trên blockchain.</p>
+            </div>
+          </div>
+          <div id="inventory-grid" class="cards-grid">
+            <p class="muted">Bạn chưa sở hữu vật phẩm NFT nào.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LEADERBOARD -->
+      <section id="tab-leaderboard" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>🏆 Bảng xếp hạng On-Chain</h2>
+              <p class="muted">Dữ liệu đọc trực tiếp từ Smart Contract <code>RewardManager.getLeaderboard()</code>.</p>
+            </div>
+            <button id="btn-refresh-leaderboard" class="btn btn-secondary">🔄 Làm mới</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Hạng</th>
+                  <th>Địa chỉ ví</th>
+                  <th>Điểm cao nhất</th>
+                  <th>Số trận</th>
+                  <th>NFT Boost</th>
+                  <th>Tổng ARENA kiếm được</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body">
+                <tr><td colspan="6" class="muted center">Chưa có dữ liệu người chơi.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ADMIN PANEL -->
+      <section id="tab-admin" class="tab-panel">
+        <div class="admin-stats-grid">
+          <div class="card mini-stat">
+            <span class="muted">Quỹ phần thưởng (Pool)</span>
+            <strong id="adm-pool-balance" class="text-gold">0 ARENA</strong>
+          </div>
+          <div class="card mini-stat">
+            <span class="muted">Tổng người chơi</span>
+            <strong id="adm-total-players">0</strong>
+          </div>
+          <div class="card mini-stat">
+            <span class="muted">Tổng trận đã chơi</span>
+            <strong id="adm-total-games">0</strong>
+          </div>
+          <div class="card mini-stat">
+            <span class="muted">Đã phân phối / Đã rút</span>
+            <strong id="adm-distributed">0 / 0</strong>
+          </div>
+          <div class="card mini-stat">
+            <span class="muted">Token tái sử dụng (Shop)</span>
+            <strong id="adm-recycled" class="text-cyan">0 ARENA</strong>
+          </div>
+          <div class="card mini-stat">
+            <span class="muted">Trạng thái hợp đồng</span>
+            <strong id="adm-paused-status">Active</strong>
+          </div>
+        </div>
+
+        <div id="admin-warning" class="banner banner-warn mt-20 hidden">
+          ⚠️ Tài khoản hiện tại không phải là Owner của RewardManager. Hãy chuyển sang tài khoản Admin (Account #0) để thực hiện các thao tác quản trị.
+        </div>
+
+        <div class="admin-forms-grid mt-20">
+          <!-- Pool & Emergency -->
+          <div class="card">
+            <h3>🏦 Quản lý Quỹ phần thưởng & Trạng thái</h3>
+            <div class="form-group">
+              <label>Đúc thêm ARENA vào Quỹ (Mint to Pool)</label>
+              <div class="input-row">
+                <input type="number" id="inp-mint-pool" value="10000" min="1" />
+                <button id="btn-mint-pool" class="btn btn-primary">Mint vào Pool</button>
+              </div>
+            </div>
+            <div class="form-group mt-16">
+              <label>Kiểm soát khẩn cấp (OpenZeppelin Pausable)</label>
+              <div class="btn-row">
+                <button id="btn-pause" class="btn btn-danger">⏸️ Tạm dừng hệ thống</button>
+                <button id="btn-unpause" class="btn btn-success">▶️ Mở lại hệ thống</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reward Config -->
+          <div class="card">
+            <h3>🎛️ Cấu hình Tỷ lệ Phần thưởng</h3>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>ARENA / 1 điểm</label>
+                <input type="number" id="cfg-per-point" step="0.01" value="0.1" />
+              </div>
+              <div class="form-group">
+                <label>Giới hạn ngày (ARENA)</label>
+                <input type="number" id="cfg-daily-cap" value="500" />
+              </div>
+              <div class="form-group">
+                <label>Thưởng điểm danh (ARENA)</label>
+                <input type="number" id="cfg-checkin" value="25" />
+              </div>
+              <div class="form-group">
+                <label>Điểm tối đa / trận</label>
+                <input type="number" id="cfg-max-score" value="1000" />
+              </div>
+            </div>
+            <button id="btn-save-config" class="btn btn-primary full-width mt-12">💾 Cập nhật cấu hình</button>
+          </div>
+
+          <!-- Create Quest -->
+          <div class="card">
+            <h3>➕ Tạo Nhiệm vụ mới</h3>
+            <div class="form-group">
+              <label>Tên nhiệm vụ</label>
+              <input type="text" id="q-title" placeholder="VD: Cao thủ 500 điểm" />
+            </div>
+            <div class="form-group">
+              <label>Mô tả</label>
+              <input type="text" id="q-desc" placeholder="Đạt ít nhất 500 điểm trong 1 trận" />
+            </div>
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label>Loại điều kiện</label>
+                <select id="q-type">
+                  <option value="0">Điểm cao nhất</option>
+                  <option value="1">Số trận đã chơi</option>
+                  <option value="2">Chuỗi điểm danh</option>
+                  <option value="3">Số NFT sở hữu</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Mục tiêu</label>
+                <input type="number" id="q-target" value="500" min="1" />
+              </div>
+              <div class="form-group">
+                <label>Thưởng (ARENA)</label>
+                <input type="number" id="q-reward" value="120" min="1" />
+              </div>
+            </div>
+            <button id="btn-create-quest" class="btn btn-gold full-width mt-12">✨ Tạo nhiệm vụ On-Chain</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
